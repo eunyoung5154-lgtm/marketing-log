@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MarketingFlow | B2B Workflow SaaS</title>
+    <!-- Use Google Fonts (Inter for clean B2B look) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for standard icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* CSS Variables & Theming */
+        :root {
+            /* Light Theme */
+            --bg-body: #F4F5F7;
+            --bg-panel: #FFFFFF;
+            --bg-card: #FFFFFF;
+            --bg-hover: #F8F9FA;
+            
+            --text-primary: #172B4D;
+            --text-secondary: #5E6C84;
+            --text-tertiary: #8993A4;
+            
+            --border-color: #DFE1E6;
+            --shadow-sm: 0 1px 2px rgba(9, 30, 66, 0.05);
+            --shadow-md: 0 4px 8px rgba(9, 30, 66, 0.08);
+            
+            /* Status Colors */
+            --todo-bg: #EAE6FF;
+            --todo-text: #403294;
+            --progress-bg: #DEEBFF;
+            --progress-text: #0747A6;
+            --review-bg: #FFFAE6;
+            --review-text: #FF8B00;
+            --done-bg: #E3FCEF;
+            --done-text: #006644;
+            
+            /* UI Accents */
+            --primary-color: #0052CC;
+            --primary-hover: #0065FF;
+            --danger-color: #DE350B;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+        }
+
+        [data-theme="dark"] {
+            /* Dark Theme */
+            --bg-body: #111216;
+            --bg-panel: #1C1E23;
+            --bg-card: #272A30;
+            --bg-hover: #32363D;
+            
+            --text-primary: #F4F5F7;
+            --text-secondary: #B3BAC5;
+            --text-tertiary: #7A869A;
+            
+            --border-color: #353941;
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
+            --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.6);
+            
+            /* Status Colors adjustments for dark mode */
+            --todo-bg: rgba(64, 50, 148, 0.3);
+            --todo-text: #B2A3FF;
+            --progress-bg: rgba(7, 71, 166, 0.3);
+            --progress-text: #60A5FA;
+            --review-bg: rgba(255, 139, 0, 0.2);
+            --review-text: #FBBF24;
+            --done-bg: rgba(0, 102, 68, 0.3);
+            --done-text: #34D399;
+            
+            --primary-color: #4C9AFF;
+            --primary-hover: #73AAFF;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            transition: background-color 0.3s, color 0.3s;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 24px;
+            height: 60px;
+            background-color: var(--bg-panel);
+            border-bottom: 1px solid var(--border-color);
+            z-index: 10;
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .btn-icon {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            cursor: pointer;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .btn-icon:hover {
+            background-color: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        /* Main Layout Grid */
+        .app-container {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 240px 1fr 300px;
+            grid-template-rows: auto 1fr auto;
+            gap: 20px;
+            padding: 20px;
+            height: calc(100vh - 60px);
+            overflow-y: auto;
+        }
+
+        @media (max-width: 1200px) {
+            .app-container {
+                grid-template-columns: 200px 1fr;
+                /* Right panel moves below */
+            }
+            .sidebar-right {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .app-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Sidebar Left (Navigation/Projects) */
+        .sidebar-left {
+            grid-row: 1 / -1;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .nav-section h3 {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--text-tertiary);
+            letter-spacing: 0.05em;
+            margin-bottom: 12px;
+            padding-left: 8px;
+        }
+
+        .nav-list {
+            list-style: none;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 12px;
+            border-radius: var(--radius-md);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background-color: var(--bg-panel);
+            color: var(--primary-color);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Top Panel: KPIs */
+        .kpi-section {
+            grid-column: 2 / -1;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .kpi-card {
+            background-color: var(--bg-panel);
+            padding: 16px;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            transition: transform 0.2s;
+        }
+        
+        .kpi-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .kpi-header {
+            display: flex;
+            justify-content: space-between;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .kpi-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .kpi-trend {
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .trend-up { color: var(--done-text); }
+        .trend-down { color: var(--danger-color); }
+
+        /* Central: Kanban Board */
+        .kanban-section {
+            grid-column: 2;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            background-color: var(--bg-body);
+            overflow: hidden;
+        }
+
+        .kanban-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .kanban-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .kanban-board {
+            display: flex;
+            gap: 16px;
+            flex: 1;
+            overflow-x: auto;
+            padding-bottom: 8px;
+        }
+
+        .kanban-column {
+            background-color: var(--bg-panel);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-color);
+            min-width: 280px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            max-height: 100%;
+        }
+
+        .column-header {
+            padding: 16px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .count-badge {
+            background-color: var(--bg-hover);
+            color: var(--text-secondary);
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+        }
+
+        .column-body {
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .task-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 12px;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-sm);
+            cursor: grab;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transition: box-shadow 0.2s, transform 0.1s;
+        }
+
+        .task-card:active {
+            cursor: grabbing;
+        }
+
+        .task-card:hover {
+            box-shadow: var(--shadow-md);
+            border-color: var(--primary-color);
+        }
+
+        .task-labels {
+            display: flex;
+            gap: 6px;
+        }
+
+        .label {
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+        
+        .label.design { background-color: var(--todo-bg); color: var(--todo-text); }
+        .label.content { background-color: var(--progress-bg); color: var(--progress-text); }
+        .label.ad { background-color: var(--review-bg); color: var(--review-text); }
+
+        .task-title {
+            font-size: 0.9rem;
+            font-weight: 500;
+            line-height: 1.4;
+        }
+
+        .task-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+        }
+
+        .task-deps {
+            font-size: 0.75rem;
+            color: var(--danger-color);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .task-assignee {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background-color: #ddd;
+        }
+
+        .task-assignee img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        /* Sidebar Right (Bottleneck & Workload) */
+        .sidebar-right {
+            grid-column: 3;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .panel-card {
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .panel-header {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Bottleneck List */
+        .bottleneck-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .bottleneck-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 10px;
+            background-color: rgba(222, 53, 11, 0.05);
+            border-left: 3px solid var(--danger-color);
+            border-radius: 4px;
+        }
+
+        .bn-icon {
+            color: var(--danger-color);
+            margin-top: 2px;
+        }
+
+        .bn-content h4 {
+            font-size: 0.8rem;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .bn-content p {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        /* Workload Bar */
+        .workload-item {
+            margin-bottom: 12px;
+        }
+
+        .wl-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            margin-bottom: 6px;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .wl-bar-bg {
+            height: 8px;
+            background-color: var(--bg-hover);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .wl-bar-fill {
+            height: 100%;
+            background-color: var(--primary-color);
+            border-radius: 4px;
+        }
+
+        .wl-bar-fill.overload {
+            background-color: var(--danger-color);
+        }
+
+        /* Bottom: Weekly Timeline */
+        .timeline-section {
+            grid-column: 2 / -1;
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .timeline-grid {
+            display: grid;
+            grid-template-columns: 100px repeat(5, 1fr);
+            gap: 1px;
+            background-color: var(--border-color);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            margin-top: 12px;
+        }
+
+        .tl-header, .tl-cell {
+            background-color: var(--bg-panel);
+            padding: 12px;
+            text-align: center;
+            font-size: 0.8rem;
+        }
+
+        .tl-header {
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .tl-row-label {
+            background-color: var(--bg-hover);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .tl-bar {
+            height: 20px;
+            border-radius: 4px;
+            background-color: var(--primary-color);
+            color: white;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            padding-left: 8px;
+            margin-bottom: 4px;
+            opacity: 0.9;
+        }
+        
+        .tl-bar.purple { background-color: #6554C0; }
+        .tl-bar.orange { background-color: #FF8B00; }
+
+        /* Generic Button */
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: var(--radius-md);
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        /* User selection logic for demo */
+        .user-select {
+            -webkit-user-select: none;
+            user-select: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="logo">
+            <i class="fa-solid fa-layer-group"></i> MarketingFlow
+        </div>
+        <div class="header-actions">
+            <!-- Search -->
+            <button class="btn-icon"><i class="fa-solid fa-magnifying-glass"></i></button>
+            <!-- Notifications -->
+            <button class="btn-icon"><i class="fa-regular fa-bell"></i></button>
+            <!-- Theme Toggle -->
+            <button class="btn-icon" id="themeToggle"><i class="fa-solid fa-moon"></i></button>
+            
+            <div class="avatar" style="margin-left: 8px;">YS</div>
+        </div>
+    </header>
+
+    <div class="app-container">
+        
+        <!-- Left Sidebar -->
+        <aside class="sidebar-left">
+            <div class="nav-section">
+                <h3>Views</h3>
+                <ul class="nav-list">
+                    <li class="nav-item active"><i class="fa-solid fa-table-columns"></i> Kanban Board</li>
+                    <li class="nav-item"><i class="fa-solid fa-list-check"></i> My Tasks</li>
+                    <li class="nav-item"><i class="fa-solid fa-chart-line"></i> Analytics</li>
+                </ul>
+            </div>
+            <div class="nav-section">
+                <h3>Campaigns (Q3)</h3>
+                <ul class="nav-list">
+                    <li class="nav-item"><span style="color:#FF5630"><i class="fa-solid fa-circle" style="font-size: 8px;"></i></span> Autumn Sale</li>
+                    <li class="nav-item"><span style="color:#008DA6"><i class="fa-solid fa-circle" style="font-size: 8px;"></i></span> B2B Lead Gen</li>
+                    <li class="nav-item"><span style="color:#36B37E"><i class="fa-solid fa-circle" style="font-size: 8px;"></i></span> Rebranding</li>
+                </ul>
+            </div>
+        </aside>
+
+        <!-- Top KPIs -->
+        <div class="kpi-section">
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <span>전체 진행률 (Q3)</span>
+                    <i class="fa-solid fa-chart-pie" style="color:var(--primary-color)"></i>
+                </div>
+                <div class="kpi-value">68%</div>
+                <div class="kpi-trend trend-up">
+                    <i class="fa-solid fa-arrow-up"></i> 12% vs 지난주
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <span>지연된 업무 (병목)</span>
+                    <i class="fa-solid fa-triangle-exclamation" style="color:var(--danger-color)"></i>
+                </div>
+                <div class="kpi-value" style="color:var(--danger-color)">4건</div>
+                <div class="kpi-trend trend-down">
+                    검토 대기 상태 장기화
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <span>이번 주 완료된 태스크</span>
+                    <i class="fa-solid fa-check-circle" style="color:var(--done-text)"></i>
+                </div>
+                <div class="kpi-value">24건</div>
+                <div class="kpi-trend trend-up">
+                    <i class="fa-solid fa-arrow-up"></i> 팀 생산성 양호
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <span>가용 인력 리소스</span>
+                    <i class="fa-solid fa-users" style="color:#6554C0"></i>
+                </div>
+                <div class="kpi-value">85%</div>
+                <div class="kpi-trend">
+                    디자인팀 업무 과부하 주의
+                </div>
+            </div>
+        </div>
+
+        <!-- Center Kanban Board -->
+        <main class="kanban-section">
+            <div class="kanban-header">
+                <h2 class="kanban-title">Autumn Sale 플래닝</h2>
+                <div style="display:flex; gap:12px;">
+                    <div style="display:flex; align-items:center; gap:8px; font-size:0.8rem; color:var(--text-secondary)">
+                        <span>담당자 필터:</span>
+                        <div class="avatar" style="width:24px; height:24px; background:#0052CC; font-size:0.6rem;">All</div>
+                    </div>
+                    <button class="btn-primary"><i class="fa-solid fa-plus"></i> 새 업무 추가</button>
+                </div>
+            </div>
+
+            <div class="kanban-board">
+                <!-- TODO Column -->
+                <div class="kanban-column" id="col-todo">
+                    <div class="column-header" style="border-top: 3px solid #8993A4;">
+                        할 일 <span class="count-badge">3</span>
+                    </div>
+                    <div class="column-body" ondragover="allowDrop(event)" ondrop="drop(event)">
+                        <!-- Card 1 -->
+                        <div class="task-card user-select" draggable="true" ondragstart="drag(event)" id="task-1">
+                            <div class="task-labels">
+                                <span class="label content">콘텐츠</span>
+                            </div>
+                            <div class="task-title">랜딩페이지 카피라이팅 작성</div>
+                            <div class="task-footer">
+                                <div><i class="fa-regular fa-calendar" style="font-size:0.8rem; color:var(--text-secondary)"></i> <span style="font-size:0.75rem; color:var(--text-secondary)">Oct 15</span></div>
+                                <div class="avatar task-assignee">CW</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- IN PROGRESS Column -->
+                <div class="kanban-column" id="col-progress">
+                    <div class="column-header" style="border-top: 3px solid #0052CC;">
+                        진행 중 <span class="count-badge">2</span>
+                    </div>
+                    <div class="column-body" ondragover="allowDrop(event)" ondrop="drop(event)">
+                        <!-- Card 2 -->
+                        <div class="task-card user-select" draggable="true" ondragstart="drag(event)" id="task-2">
+                            <div class="task-labels">
+                                <span class="label design">디자인</span>
+                            </div>
+                            <div class="task-title">메인 배너 A/B 테스트 시안 제작</div>
+                            <div class="task-footer">
+                                <div></div>
+                                <div class="avatar task-assignee" style="background:#008DA6">DS</div>
+                            </div>
+                        </div>
+                        <!-- Card 3 -->
+                        <div class="task-card user-select" draggable="true" ondragstart="drag(event)" id="task-3">
+                            <div class="task-labels">
+                                <span class="label ad">퍼포먼스</span>
+                            </div>
+                            <div class="task-title">Meta Ads 타겟팅 구조 세팅</div>
+                            <div class="task-footer">
+                                <div class="task-deps"><i class="fa-solid fa-link"></i> 랜딩페이지 대기</div>
+                                <div class="avatar task-assignee" style="background:#FF5630">MK</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- REVIEW Column -->
+                <div class="kanban-column" id="col-review">
+                    <div class="column-header" style="border-top: 3px solid #FF8B00;">
+                        컨펌 대기 <span class="count-badge">2</span>
+                    </div>
+                    <div class="column-body" ondragover="allowDrop(event)" ondrop="drop(event)">
+                        <!-- Card 4 -->
+                        <div class="task-card user-select" draggable="true" ondragstart="drag(event)" id="task-4" style="border-color:var(--danger-color)">
+                            <div class="task-labels">
+                                <span class="label design">디자인</span>
+                            </div>
+                            <div class="task-title">이벤트 페이지 프로토타입</div>
+                            <div class="task-footer">
+                                <div class="task-deps"><i class="fa-solid fa-clock"></i> 48시간 지연</div>
+                                <div class="avatar task-assignee" style="background:#008DA6">DS</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DONE Column -->
+                <div class="kanban-column" id="col-done">
+                    <div class="column-header" style="border-top: 3px solid #36B37E;">
+                        완료 <span class="count-badge">5</span>
+                    </div>
+                    <div class="column-body" ondragover="allowDrop(event)" ondrop="drop(event)">
+                        <!-- Card 5 -->
+                        <div class="task-card user-select" draggable="true" ondragstart="drag(event)" id="task-5">
+                            <div class="task-labels">
+                                <span class="label content">콘텐츠</span>
+                            </div>
+                            <div class="task-title" style="text-decoration: line-through; color:var(--text-tertiary)">초기 캠페인 기획안 확정</div>
+                            <div class="task-footer">
+                                <div><i class="fa-solid fa-check" style="font-size:0.8rem; color:var(--done-text)"></i></div>
+                                <div class="avatar task-assignee">CW</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Right Bottleneck & Workload Dashboard -->
+        <aside class="sidebar-right">
+            
+            <!-- Bottleneck Alert -->
+            <div class="panel-card">
+                <div class="panel-header">
+                    <span>협업 병목 현황 알림</span>
+                    <button class="btn-icon" style="width:24px;height:24px;font-size:0.8rem;"><i class="fa-solid fa-ellipsis"></i></button>
+                </div>
+                <div class="bottleneck-list">
+                    <div class="bottleneck-item">
+                        <i class="fa-solid fa-triangle-exclamation bn-icon"></i>
+                        <div class="bn-content">
+                            <h4>디자인 컨펌 지연 (이벤트 페이지)</h4>
+                            <p>기획팀장의 리뷰가 48시간 지연 중입니다. 이후 퍼블리싱 업무에 영향을 줍니다.</p>
+                        </div>
+                    </div>
+                    <div class="bottleneck-item" style="border-left-color: #FF8B00; background-color: rgba(255,139,0,0.05);">
+                        <i class="fa-solid fa-clock bn-icon" style="color: #FF8B00;"></i>
+                        <div class="bn-content">
+                            <h4>에셋 전달 대기 (Meta Ads)</h4>
+                            <p>디자인 산출물이 없어 퍼포먼스팀 캠페인 세팅이 대기 상태입니다.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Workload Dashboard -->
+            <div class="panel-card">
+                <div class="panel-header">
+                    <span>실무자 업무량 (이번 주)</span>
+                </div>
+                <div class="workload-list">
+                    <!-- Person 1 -->
+                    <div class="workload-item">
+                        <div class="wl-info">
+                            <span>김규민 (디자인)</span>
+                            <span style="color:var(--danger-color)">110%</span>
+                        </div>
+                        <div class="wl-bar-bg">
+                            <div class="wl-bar-fill overload" style="width: 100%;"></div>
+                        </div>
+                    </div>
+                    <!-- Person 2 -->
+                    <div class="workload-item">
+                        <div class="wl-info">
+                            <span>박지현 (콘텐츠)</span>
+                            <span>75%</span>
+                        </div>
+                        <div class="wl-bar-bg">
+                            <div class="wl-bar-fill" style="width: 75%;"></div>
+                        </div>
+                    </div>
+                    <!-- Person 3 -->
+                    <div class="workload-item">
+                        <div class="wl-info">
+                            <span>이수아 (퍼포먼스)</span>
+                            <span>40%</span>
+                        </div>
+                        <div class="wl-bar-bg">
+                            <div class="wl-bar-fill" style="width: 40%; background-color:#36B37E;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+        </aside>
+
+        <!-- Bottom Timeline -->
+        <section class="timeline-section">
+            <div class="panel-header" style="margin-bottom:0;">
+                <span>주요 타임라인 (Gantt)</span>
+                <span style="font-size:0.8rem; color:var(--text-secondary); font-weight:400;">Oct 11 - Oct 15</span>
+            </div>
+            <div class="timeline-grid">
+                <div class="tl-header">Phase</div>
+                <div class="tl-header">Mon</div>
+                <div class="tl-header">Tue</div>
+                <div class="tl-header">Wed</div>
+                <div class="tl-header">Thu</div>
+                <div class="tl-header">Fri</div>
+
+                <!-- Row 1 -->
+                <div class="tl-cell tl-row-label">기획/카피</div>
+                <div class="tl-cell" style="grid-column: 2 / span 2;">
+                    <div class="tl-bar">핵심 메시지 도출</div>
+                </div>
+                <div class="tl-cell" style="grid-column: 4 / span 2;">
+                    <div class="tl-bar">랜딩 카피라이팅</div>
+                </div>
+                <div class="tl-cell"></div>
+
+                <!-- Row 2 -->
+                <div class="tl-cell tl-row-label">디자인</div>
+                <div class="tl-cell"></div>
+                <div class="tl-cell" style="grid-column: 3 / span 3;">
+                    <div class="tl-bar purple">이벤트 페이지 프로토타입</div>
+                </div>
+                <div class="tl-cell">
+                    <div class="tl-bar purple">배너 제작</div>
+                </div>
+
+                <!-- Row 3 -->
+                <div class="tl-cell tl-row-label">퍼포먼스</div>
+                <div class="tl-cell"></div>
+                <div class="tl-cell"></div>
+                <div class="tl-cell"></div>
+                <div class="tl-cell" style="grid-column: 5 / span 2;">
+                    <div class="tl-bar orange" style="opacity: 0.5;">대기: 소재 전달</div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Script for Dark Mode & Drag-Drop -->
+    <script>
+        // Dark Mode Toggle Logic
+        const themeToggleBtn = document.getElementById('themeToggle');
+        
+        // Check system preference on load
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            themeToggleBtn.innerHTML = '<i class="fa-solid fa-sun"></i>';
+        }
+
+        themeToggleBtn.addEventListener('click', () => {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            let targetTheme = 'light';
+            
+            if (currentTheme === 'light' || !currentTheme) {
+                targetTheme = 'dark';
+                themeToggleBtn.innerHTML = '<i class="fa-solid fa-sun"></i>';
+            } else {
+                targetTheme = 'light';
+                themeToggleBtn.innerHTML = '<i class="fa-solid fa-moon"></i>';
+            }
+            
+            document.documentElement.setAttribute('data-theme', targetTheme);
+        });
+
+        // Simple Drag and Drop implementation for HTML5 Events
+        function allowDrop(ev) {
+            ev.preventDefault();
+        }
+
+        function drag(ev) {
+            ev.dataTransfer.setData("text", ev.target.id);
+            ev.target.style.opacity = "0.4";
+        }
+
+        function drop(ev) {
+            ev.preventDefault();
+            const data = ev.dataTransfer.getData("text");
+            const element = document.getElementById(data);
+            element.style.opacity = "1";
+            
+            // Allow drop only on column body
+            let dropZone = ev.target;
+            while(dropZone && !dropZone.classList.contains('column-body')) {
+                dropZone = dropZone.parentNode;
+            }
+            
+            if(dropZone && element) {
+                dropZone.appendChild(element);
+                updateCounts();
+            }
+        }
+
+        document.addEventListener('dragend', function(ev) {
+            ev.target.style.opacity = "1";
+        });
+
+        // Update counts dynamically
+        function updateCounts() {
+            const columns = document.querySelectorAll('.kanban-column');
+            columns.forEach(col => {
+                const count = col.querySelectorAll('.task-card').length;
+                const badge = col.querySelector('.count-badge');
+                if(badge) badge.innerText = count;
+            });
+        }
+    </script>
+</body>
+</html>
